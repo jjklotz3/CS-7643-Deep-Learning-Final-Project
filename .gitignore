@@ -3,6 +3,14 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+
+# Justin Branch Ignore
+DL_Final/
+processed_data/
+raw/
+/02_single_game_explore.ipynb
+data/pbp_2015_16.csv
+
 # C extensions
 *.so
 
