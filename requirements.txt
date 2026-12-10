@@ -6,5 +6,4 @@ torchaudio
 py7zr
 tqdm
 pathlib
-json
-shutil
+torch-geometric
