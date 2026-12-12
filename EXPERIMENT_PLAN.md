@@ -1,13 +1,19 @@
 # Experiment Plan
 
 ## Question
-Which physical constraints, added as loss penalties, improve accuracy and physical plausibility of multi-agent NBA trajectory forecasts, and does self-attention learn useful player relationships?
+How much does a learned CVAE improve on a physics-based EKF for multi-step player forecasting, and does the gap change with horizon?
+
+## Contributions/Informative Results
+The NBA literature reports that learned models' advantage grows at longer horizons (GroupNet's gains are larger at 4 s than at 1 s), so that's a reasonable pattern to test. If the CVAE wins mainly at longer horizons, that's a clear and honest finding.
+
+## Important Goals
+- Strong, reproducible class project with limitations stated correctly.
+- Mention that a no-GAT ablation would test whether the spatial edges help. That shows you understand what your results do and don't show.
 
 ## Setup
 - Data: 50 SportVU games (2015-16), 5 Hz, 10 context frames (2 s) -> 20 target frames (4 s). Ball + 10 players, x/y/z.
 - Report 
 - Split by game (about 35 train / 7 val / 8 test), fixed seed. Test set used once at the end.
-- Deterministic predictions, so we report ADE/FDE, not best-of-k.
 
 ## Model
 - Graph Attention Network (GAT) Layers. 
@@ -50,6 +56,13 @@ Which physical constraints, added as loss penalties, improve accuracy and physic
                     - Self-Attention
                     - Linear Layers
        
+## Baseline
+- The Baseline we chose to compare against the model is an Extended Kalman Filter. Vanilla Kalman Filters estimate hidden states of a system (i.e position, velocity, and acceleration) from a sequence of noisy sensor measurements using a linear motion   model while Extended Kalman filters handle nonlinear motion by updating a Jacobian matrix and partial derrivatives to linearlize the prediction. Kalman Filters view trajectories independently so in our case, each entity gets its own Kalman Filter estimation which allows the model to potentially be very effective at predicting the next position in the future trajectory. Although, in basketball, we know that the players are gonverned by rules and of objective of the game mostly meaning that players move wrt eachother towards a given goal of defending a basket or scoring a basket. Therefore, relationships between players matters for trajectory as players are making pre planned decisions on offensive (play design) or reacting to defensive schemes or defensive players reacting to the ball handler etc. Therefore, having a model understand these relationships may help trajectory forecasting. The issue is that the SportsVU dataset does not have these relationships labeled and it would be very tough to agree and get the relationships correct in labeling especially for historical data like this that happened 10 years ago. Therefore, we have the model learn and weight these relationships to see which ones are the most important to predicting player trajectory. 
+- Kalman filters predicts hidden states in two steps:
+    - Predict: Use a motion model to project the position/state at t + 1 while uncertainty grows since the model is not perfect.
+    - Update: When a measurement arrives, compare it to the prediction. Blend the two with a gain that weights whichever is more reliable. If the measurement is noisy, the filter trusts the prediction more. 
+
+
 
 ## Models
 |    ID    |      Model            |  Purpose    |
