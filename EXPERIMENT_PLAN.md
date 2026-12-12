@@ -16,6 +16,7 @@ The NBA literature reports that learned models' advantage grows at longer horizo
 - Split by game (about 35 train / 7 val / 8 test), fixed seed. Test set used once at the end.
 
 ## Model
+![CVAE Architecture](figures/cvae_architecture.png)
 - Graph Attention Network (GAT) Layers. 
     * Standard GNN layers use Graph Convolution Network (GCN) layers which treats every node connection equally (assuming that specific relationships don't matter).
       They are also permutation invariant meaning the ordering doesn't not matter since each node is multiplied by a small set of weights, much like a filter for CNN layers. GAT's allow the model to assign
