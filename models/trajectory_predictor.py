@@ -382,3 +382,8 @@ class CVAELoss(nn.Module):
             return loss, loss_recon, loss_kl
         else:
             return loss
+
+def get_teacher_forcing_ratio(epoch, total_epochs, start=1.0, end=0.0):
+    """Linearly decay teacher forcing ratio from start to end across epochs."""
+    progress = min(1.0, epoch / max(1, total_epochs - 1))
+    return start + (end - start) * progress
