@@ -64,15 +64,16 @@ Which physical constraints, added as loss penalties, improve accuracy and physic
 - https://arxiv.org/html/2503.18589
 - https://arxiv.org/pdf/1803.10892
 
-**Calcualtions**
-- @ 1, 2, 3, 4 s (metres, scale feet by 28/94 to match the literature) on 20 Sampled Trajectories (From Papers).
+**Calcualtions/Metrics**
 - Average Displacement Error (ADE), average Euclidean error over the frames up to time t (1s = 5, 2s = 10, 3s =15, 4s = 20)
 - Final Displacement Error (FDE), relative error for each individual frame measured at t (1s = 5, 2s = 10, 3s =15, 4s = 20). 
 - Best-of-20: Generate 20 trajectories each containing 20 frames each then..
-    - minADE@20 (Agent-wise): Calculate ADE for all 20 trajectories FOR EACH INDIVIDUAL PLAYER, pick the lowest one. 
-    - minFDE@20 (Agent-wise): Calculate the FDE at t = 20 FOR EACH INDIVIDUAL PLAYER, pick the lowest one. 
-    - minSADE@20 (Scene-wise): Calculate ADE for all 20 trajectories ACROSS ALL PLAYERS, pick the lowest one. 
-    - minSFDE@20 (Scene-wise): Calculate the FDE at t = 20 ACROSS ALL PLAYERS, pick the lowest one. 
+    - minADE@20 (Agent-wise): Calculate ADE for all 20 trajectories FOR EACH INDIVIDUAL PLAYER, pick the lowest one for each, average across all players. 
+    - minFDE@20 (Agent-wise): Calculate the FDE at t = 20 FOR EACH INDIVIDUAL PLAYER, pick the lowest one, pick the lowest one for each, average across all players. 
+
+**Plot Figures**
+- Attention map of learned relationships
+- Example Trajectories of Kalman Filters and Model
 
 ## Potentially Exploration/Novelty Additions
 - Physics Constraints; Adding multi-modal context for better learned relationships.
