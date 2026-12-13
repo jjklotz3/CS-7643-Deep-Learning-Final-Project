@@ -9,7 +9,7 @@ The model sees and predicts x, y and z (height).
   Part 1. Additional preprocessing  (Thomas's cleaned frames -> training examples)
   Part 2. The model                 (a small GAT -> Justin's CVAE )
   Part 3. The training loop         (guess -> measure -> adjust -> repeat)
-  Part 4. Score it                  (against "stand still" and "keep the same speed")
+  Part 4. Score it                  (best-of-20 minADE / minFDE at 1-4 s, players and ball)
 
 Setup:  pip install -r requirements.txt
 Run:    python src/train.py
