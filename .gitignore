@@ -6,10 +6,8 @@ __pycache__/
 
 # Justin Branch Ignore
 DL_env/
-processed_data/
-raw/
 /02_single_game_explore.ipynb
-data/pbp_2015_16.csv
+.vscode/
 
 # C extensions
 *.so
