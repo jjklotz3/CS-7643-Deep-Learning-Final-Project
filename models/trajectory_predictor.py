@@ -294,7 +294,6 @@ class CVAE(nn.Module):
                 logvar: [B, 11, latent_dim]
             outputs:
                 z: reparameterized representation [B, 11, latent_dim]
-
         """
 
         z = None
@@ -304,7 +303,6 @@ class CVAE(nn.Module):
 
         return z
     
-    @torch.jit.export
     def encode(self, x, y=None):
         """
             args:
@@ -344,7 +342,6 @@ class CVAE(nn.Module):
 
         return (out, mu, logvar)
         
-    @torch.jit.export
     @torch.no_grad()
     def generate(self, x, z=None):
         """

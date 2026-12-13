@@ -1,0 +1,17 @@
+A new study created in memory with name: no-name-19e07f4f-2c62-4a46-ac2a-dbfd0ff0381d
+Trial 0 finished with value: 0.2605643572807312 and parameters: {'beta': 0.04878436027417968, 'lr': 1.8528306929070406e-05, 'weight_decay': 5.604830502639755e-05, 'hidden_dim': 128, 'latent_dim': 64, 'heads': 1, 'recon_loss': 'l2', 'dropout': 0.27812574259289286}. Best is trial 0 with value: 0.2605643572807312.
+Trial 1 finished with value: 0.26032349999745685 and parameters: {'beta': 0.019248643174408782, 'lr': 3.252106781014184e-05, 'weight_decay': 0.0007160106474631312, 'hidden_dim': 64, 'latent_dim': 64, 'heads': 4, 'recon_loss': 'l2', 'dropout': 0.19784193206762474}. Best is trial 1 with value: 0.26032349999745685.
+Trial 2 finished with value: 0.26185121909777326 and parameters: {'beta': 0.00026054310159480713, 'lr': 1.999904625710003e-05, 'weight_decay': 9.886364283179366e-06, 'hidden_dim': 64, 'latent_dim': 16, 'heads': 1, 'recon_loss': 'l2', 'dropout': 0.1758448453185814}. Best is trial 1 with value: 0.26032349999745685.
+Trial 3 finished with value: 0.1996863384246826 and parameters: {'beta': 0.00017512805093560963, 'lr': 3.930731802124459e-05, 'weight_decay': 4.844816953829243e-06, 'hidden_dim': 256, 'latent_dim': 64, 'heads': 2, 'recon_loss': 'l1', 'dropout': 0.22382829330630366}. Best is trial 3 with value: 0.1996863384246826.
+Trial 4 finished with value: 0.2558245596885681 and parameters: {'beta': 0.061651834832530436, 'lr': 1.3509045744006823e-05, 'weight_decay': 2.1102227081474927e-05, 'hidden_dim': 256, 'latent_dim': 32, 'heads': 4, 'recon_loss': 'l2', 'dropout': 0.010578507781842194}. Best is trial 3 with value: 0.1996863384246826.
+Trial 5 pruned. 
+Trial 6 finished with value: 0.25788708885510764 and parameters: {'beta': 0.0005161519127044404, 'lr': 1.9865816395405967e-05, 'weight_decay': 5.1459390297233426e-05, 'hidden_dim': 128, 'latent_dim': 64, 'heads': 4, 'recon_loss': 'l1', 'dropout': 0.164608857186714}. Best is trial 3 with value: 0.1996863384246826.
+Trial 7 finished with value: 0.246233375787735 and parameters: {'beta': 0.003459034515228948, 'lr': 0.00010723773378968482, 'weight_decay': 1.6002450853906604e-06, 'hidden_dim': 64, 'latent_dim': 32, 'heads': 1, 'recon_loss': 'l1', 'dropout': 0.09194245751817902}. Best is trial 3 with value: 0.1996863384246826.
+Trial 8 pruned. 
+Trial 9 pruned. 
+Trial 10 finished with value: 0.19440829400221507 and parameters: {'beta': 0.0019013502747315932, 'lr': 4.602269086281804e-05, 'weight_decay': 1.5067525860622465e-05, 'hidden_dim': 256, 'latent_dim': 64, 'heads': 2, 'recon_loss': 'l1', 'dropout': 0.1843381618597114}. Best is trial 10 with value: 0.19440829400221507.
+Trial 11 pruned. 
+Trial 12 pruned. 
+Trial 13 pruned. 
+Trial 14 pruned. 
+Trial 15 finished with value: 0.17725776755809783 and parameters: {'beta': 0.000619482500046192, 'lr': 9.072310349375928e-05, 'weight_decay': 4.3267130844183196e-05, 'hidden_dim': 256, 'latent_dim': 64, 'heads': 2, 'recon_loss': 'l1', 'dropout': 0.05766532901651031}. Best is trial 15 with value: 0.17725776755809783.

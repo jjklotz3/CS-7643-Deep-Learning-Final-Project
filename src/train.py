@@ -18,6 +18,7 @@ Run:    python src/train.py
         python src/train.py --remake-data    (after changing anything in Part 1)
 """
 import argparse
+import logging
 import json
 from pathlib import Path
 import sys
@@ -26,11 +27,13 @@ import pandas as pd
 import torch
 import random
 from torch.utils.data import TensorDataset, DataLoader
+import optuna
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from models.trajectory_predictor import CVAE, CVAELoss, get_teacher_forcing_ratio
-from evaluation.evaluation_functions import _best_of_k_sample_metrics   # Justin's scoring
+from evaluation.evaluation_functions import _best_of_k_sample_metrics, tune_cvae   # Justin's scoring + tuner
 RUNS_DIR = ROOT / "runs"
 FRAMES_DIR = ROOT / "data"                            # in:  Cleaned Frames from Pre-Processing output
 FRAMES_NAME = "normalized_sportvu_5hz_batch_*.pkl"
@@ -58,9 +61,21 @@ EXAMPLES_DIR = ROOT / "data" / "training_examples"     # out: train.pt, val.pt, 
 #   1d. Gen_Data         Run 1a-1c on every play, sort the games into
 #                        train / val / test, and save.
 # =====================================================================
-EPOCHS = 20                           #  passes through the training data
+EPOCHS       = 30         # passes through the training data (30: tuned lr is under 0.0001)
+RUN_NAME     = "tuned"    # tuning round 2, trial 15
+BETA_MAX     = 0.00062    # tuned
+LR           = 9.1e-5     # tuned
+WEIGHT_DECAY = 4.3e-5     # tuned
+BATCH_SIZE   = 64
+SEED         = 24
+RUN_DIR      = RUNS_DIR / RUN_NAME
 PAST, FUTURE, STRIDE = 10, 20, 2    # frames in, frames out, frames between examples
 HOOP = np.array([88.75, 25.0])      # every play goes toward this hoop, on the right (feet)
+HIDDEN_DIM   = 256        # tuned (from 64, 128, 256)
+LATENT_DIM   = 64         # tuned (from 16, 32, 64)
+HEADS        = 2          # tuned (from 1, 2, 4)
+DROPOUT      = 0.058      # tuned (0 - 0.3)
+RECON_LOSS   = "l1"       # tuned ("l2" or "l1")
 
 
 def to_numbers(play):
@@ -182,7 +197,8 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 def build_model():
     """2a. Make Justin's CVAE and put it on the GPU."""
-    model = CVAE(input_dim=3, trajectory_len=FUTURE)    # x, y, z in; 20 frames out
+    model = CVAE(input_dim=3, hidden_dim=HIDDEN_DIM, latent_dim=LATENT_DIM, 
+                 trajectory_len=FUTURE, heads=HEADS, dropout=DROPOUT)    # x, y, z in; 20 frames out
     return model.to(DEVICE)
 
 def make_guesses(model, past, num_futures=20):
@@ -207,6 +223,9 @@ def train_epoch(model,batches,optimizer,loss_fn,teacher_forcing):
     model.train()
     total = 0 
     num_batches = len(batches)
+    total = 0
+    total_recon = 0       
+    total_kl = 0          
     for past, future in batches:
         past = scale(past.to(DEVICE))
         future = scale(future.to(DEVICE))
@@ -214,11 +233,15 @@ def train_epoch(model,batches,optimizer,loss_fn,teacher_forcing):
         loss, recon, kl = loss_fn(out, future, mu, logvar)
         optimizer.zero_grad()
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
         total  += loss.item()
+        total_recon += recon.item()
+        total_kl += kl.item()
      
 
-    return total / num_batches
+    
+    return total / num_batches, total_recon / num_batches, total_kl / num_batches
 
 #needed for Check_val helper funciton. 
 def best_of_20(guesses,future):
@@ -250,25 +273,33 @@ def Check_val(model,batch_val):
 
 
 def train(model, train_past,train_future,val_past,val_future,epochs):
-    RUNS_DIR.mkdir(exist_ok=True)
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
     train_dataset = TensorDataset(train_past, train_future)
-    train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
+    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
     val_dataset = TensorDataset(val_past,val_future)
     val_loader = DataLoader(val_dataset, batch_size=256, shuffle=False)
-    optimizer = torch.optim.Adam(model.parameters(),lr=1e-3)
-    cvae_loss = CVAELoss(return_losses=True)
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    cvae_loss = CVAELoss(recon_loss=RECON_LOSS, return_losses=True)
     best = float("inf")
+    record = []
+   
+    
+    
 
     for epoch in range(epochs):
         peak_ratio = get_teacher_forcing_ratio(epoch, epochs)
-        cvae_loss.beta = min(1.0, epoch/5)
-        loss = train_epoch(model, train_loader, optimizer, cvae_loss, peak_ratio)
+        cvae_loss.beta = BETA_MAX * min(1.0, epoch / 5) 
+        loss, recon, kl = train_epoch(model, train_loader, optimizer, cvae_loss, peak_ratio)
         score = Check_val(model,val_loader)
+       
         print(f"epoch {epoch}: train loss {loss:.4f}, val {score:.2f} ft")
-
+        record.append({"epoch": epoch, "train_loss": loss, "kl": kl, "val": score,"beta": cvae_loss.beta, "teacher_forcing": peak_ratio})
         if score < best:
             best = score
-            torch.save(model.state_dict(), RUNS_DIR / "best_model.pt")
+            torch.save(model.state_dict(), RUN_DIR / "best_model.pt")
+    return record
+
+        
 
 
 
@@ -287,7 +318,7 @@ def train(model, train_past,train_future,val_past,val_future,epochs):
 def score_test(model, test_past, test_future):
     """4a. Load the best model, make 20 guesses per test play, score at 1, 2, 3 and 4 seconds."""
     # Step 1: load the best model saved during training
-    model.load_state_dict(torch.load(RUNS_DIR / "best_model.pt", map_location=DEVICE))
+    model.load_state_dict(torch.load(RUN_DIR / "best_model.pt", map_location=DEVICE))
     model.eval()
 
     # Step 2: cut test into batches (no shuffle: we are only grading)
@@ -335,9 +366,11 @@ def score_test(model, test_past, test_future):
 
 
 def main():
-
+    
+    torch.manual_seed(SEED)     
     parser = argparse.ArgumentParser()
     parser.add_argument("--remake-data", action="store_true")
+    parser.add_argument("--tune", action="store_true")  
     args = parser.parse_args()
 
 #  First-time users: this builds train.pt, val.pt and test.pt from Thomas's pickles.
@@ -349,12 +382,40 @@ def main():
     val_past, val_future = load_examples("val")
     test_past, test_future = load_examples("test")
 
+    if args.tune:
+    # a random 20% of train and 3,000 val plays which is about 20% of val data. Will mention this for hyper-tuning in report
+        pick = torch.randperm(len(train_past))[: len(train_past) // 5]
+        vpick = torch.randperm(len(val_past))[:3000]
+
+        # Justin's tuner doesn't scale, so we scale here
+        train_loader = DataLoader(TensorDataset(scale(train_past[pick]), scale(train_future[pick])),
+                                    batch_size=64, shuffle=True)
+        val_loader = DataLoader(TensorDataset(scale(val_past[vpick]), scale(val_future[vpick])),
+                                batch_size=256, shuffle=False)
+
+        RUNS_DIR.mkdir(exist_ok=True)
+        tune_log = logging.FileHandler(RUNS_DIR / "tune_log.txt", mode="w")     
+        optuna.logging.get_logger("optuna").addHandler(tune_log)
+        best_params = tune_cvae(train_loader, val_loader, DEVICE, n_trials=16, epochs=8)
+        print("best settings:", best_params)
+
+        RUNS_DIR.mkdir(exist_ok=True)
+        with open(RUNS_DIR / "best_params.json", "w") as f:
+            json.dump(best_params, f, indent=2)
+        return                                   
+
      # Build Train test Model
     model = build_model()                                                        # Part 2
-    train(model, train_past, train_future, val_past, val_future,EPOCHS)          # Part 3
+    record = train(model, train_past, train_future, val_past, val_future, EPOCHS)          # Part 3
     results = score_test(model, test_past, test_future)                          # Part 4
 
-
+    results_dict = {
+        "settings": {"hidden_dim": HIDDEN_DIM, "latent_dim": LATENT_DIM, "heads": HEADS,
+"dropout": DROPOUT, "recon_loss": RECON_LOSS,"run": RUN_NAME, "epochs": EPOCHS, "beta_max": BETA_MAX, "lr": LR,
+                     "weight_decay": WEIGHT_DECAY, "batch_size": BATCH_SIZE, "seed": SEED},"history": record,"test": results,}
+    
+    with open(RUN_DIR / "results.json", "w") as f:               # lets write it to a file for plot generation
+        json.dump(results_dict, f, indent=2)
     # Print the final score
     print(results["players"][20])
 
