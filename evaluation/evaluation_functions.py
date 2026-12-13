@@ -59,7 +59,6 @@ def _best_of_k_sample_metrics(preds, target, frames=20):
         "minFDE": fde.min(dim=0).values.mean().item(),
     }
 
-@torch.no_grad()
 def _evaluate_model(model, test_loader, device, num_samples=20, horizons=(5, 10, 15, 20)):
     """
     Evaluate a trajectory model on a normalized test DataLoader using Best-of-K sampling.
