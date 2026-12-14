@@ -8,3 +8,5 @@ tqdm
 pathlib
 torch-geometric
 optuna
+stonesoup
+matplotlib

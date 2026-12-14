@@ -211,3 +211,7 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Training examples and saved models (made by src/train.py, never committed)
+data/training_examples/
+runs/

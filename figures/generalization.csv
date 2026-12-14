@@ -1,0 +1,4 @@
+split,plays,miss (ft)
+train,68678,7.33
+val,15084,7.5
+test,16087,7.41
