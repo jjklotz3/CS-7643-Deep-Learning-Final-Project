@@ -1,0 +1,10 @@
+numpy
+pandas
+torch
+torchvision
+torchaudio
+py7zr
+tqdm
+pathlib
+torch-geometric
+optuna

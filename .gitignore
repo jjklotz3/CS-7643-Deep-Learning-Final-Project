@@ -3,6 +3,12 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+
+# Justin Branch Ignore
+DL_env/
+/02_single_game_explore.ipynb
+.vscode/
+
 # C extensions
 *.so
 
